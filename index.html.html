@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ka" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>დაზღვევის კალკულატორი — სადაზღვევო შედარების პლატფორმა</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f6;
+    --text: #111827;
+    --text-muted: #5b6475;
+    --border: #e2e6ee;
+    --accent: #0f4c81;
+    --accent-soft: rgba(15, 76, 129, 0.1);
+    --success: #15803d;
+    --danger: #dc2626;
+    --warn: #b45309;
+    --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+    --radius: 16px;
+    --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b0f17;
+    --surface: #121826;
+    --surface-2: #192234;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #253046;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Georgian', 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    transition: background var(--transition), color var(--transition);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #0284c7);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 18px var(--accent-soft);
+  }
+
+  .brand-title { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.2px; }
+  .brand-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+  nav {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .nav-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lang-switch {
+    display: flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .lang-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .theme-btn:hover { border-color: var(--accent); }
+
+  /* MAIN */
+  main {
+    flex: 1;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 22px 90px;
+  }
+
+  .view {
+    display: none;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .view.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .hero h1 { font-size: clamp(1.45rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -0.4px; }
+  .hero p { color: var(--text-muted); max-width: 680px; margin-top: 6px; font-size: 0.94rem; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* CALCULATOR GRID */
+  .calc-layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .calc-layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+
+  .field { margin-bottom: 14px; position: relative; }
+  .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border var(--transition);
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+
+  /* AUTOCOMPLETE DROPDOWN */
+  .autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    margin-top: 4px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 40;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .autocomplete-list.open { display: block; }
+  .autocomplete-item {
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover { background: var(--accent-soft); }
+
+  /* OFFERS GRID */
+  .offers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 16px;
+  }
+
+  .offer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform var(--transition), border var(--transition);
+  }
+  .offer-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+  .offer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    min-height: 36px;
+  }
+  .logo-badge img {
+    height: 28px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+  }
+  .logo-fallback {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .insurer-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .insurer-name {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .price-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .price-row-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .price-val { font-size: 1.18rem; font-weight: 800; color: var(--accent); }
+  .price-old { text-decoration: line-through; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; margin-left: 6px; }
+  .price-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+  .features { list-style: none; font-size: 0.84rem; color: var(--text-muted); display: grid; gap: 5px; }
+  .features li::before { content: "✓ "; color: var(--success); font-weight: 700; }
+
+  .health-plans-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: grid;
+    gap: 4px;
+  }
+  .health-plans-title {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 0.82rem;
+  }
+
+  .check-group {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .check-field {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: border var(--transition), background var(--transition);
+  }
+
+  .check-field:hover { border-color: var(--accent); }
+  .check-field input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pct-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .pct-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .card-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; flex: 1; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* RULES & DIRECTORY */
+  .rules-grid, .dir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .info-card h3 { font-size: 1.02rem; font-weight: 800; }
+  .info-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+  .phone-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-decoration: none;
+    width: fit-content;
+  }
+
+  /* COMPARE BAR & TABLE */
+  .compare-bar {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(140%);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: var(--shadow);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform var(--transition);
+    max-width: 94vw;
+  }
+  .compare-bar.visible { transform: translateX(-50%) translateY(0); }
+
+  .compare-section {
+    margin-top: 26px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    display: none;
+  }
+  .compare-section.open { display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--text-muted); font-weight: 700; background: var(--surface-2); }
+
+  .check-yes { color: var(--success); font-weight: 800; }
+  .check-no { color: var(--danger); font-weight: 800; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 22px;
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <div class="brand-mark">DK</div>
+      <div>
+        <div class="brand-title" data-i18n="siteTitle">დაზღვევის კალკულატორი</div>
+        <div class="brand-sub" data-i18n="siteSub">საქართველოს სადაზღვევო ბაზრის შედარება</div>
+      </div>
+    </a>
+
+    <nav>
+      <button class="nav-btn active" data-view="calc-view" data-i18n="navCalc">კალკულატორი</button>
+      <button class="nav-btn" data-view="rules-view" data-i18n="navRules">წესები და ტერმინები</button>
+      <button class="nav-btn" data-view="dir-view" data-i18n="navDir">კომპანიები და კონტაქტები</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="ka">Ka</button>
+        <button class="lang-btn" data-lang="en">En</button>
+        <button class="lang-btn" data-lang="ru">Ru</button>
+      </div>
+      <button class="theme-btn" id="themeBtn">🌙 Dark</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW 1: CALCULATOR -->
+  <section id="calc-view" class="view active">
+    <div class="hero">
+      <div>
+        <h1 data-i18n="heroTitle">დაზღვევის კალკულატორი</h1>
+        <p data-i18n="heroDesc">შეიყვანეთ ავტომობილის მარკა და მოდელი ხელით (ავტო-დასრულებით), შეარჩიეთ პაკეტის ტიპი და შეადარეთ 9 ქართული სადაზღვევო კომპანიის სავარაუდო პირობები და საკონტაქტო ნომრები.</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-cat="auto" data-i18n="catAuto">ავტოდაზღვევა (კასკო)</button>
+      <button class="tab-btn" data-cat="health" data-i18n="catHealth">ჯანმრთელობის დაზღვევა</button>
+      <button class="tab-btn" data-cat="property" data-i18n="catProperty">ქონების დაზღვევა</button>
+    </div>
+
+    <div class="calc-layout">
+      <aside class="panel">
+        <h2 data-i18n="paramsTitle">მონაცემების შეყვანა</h2>
+
+        <div id="auto-fields">
+          <div class="field">
+            <label data-i18n="carMakeLabel">მარკა (ჩაწერეთ მაგ. T → Tesla, Toyota)</label>
+            <input type="text" id="carMakeInput" autocomplete="off" placeholder="მაგ: T, Toyota, Tesla, BMW...">
+            <div class="autocomplete-list" id="makeAutocomplete"></div>
+          </div>
+
+          <div class="field">
+            <label data-i18n="carModelLabel">მოდელი (ხელით ან სიიდან)</label>
+            <input type="text" id="carModelInput" autocomplete="off" placeholder="მაგ: Model 3, Camry, X5...">
+            <div class="autocomplete-list" id="modelAutocomplete"></div>
+          </div>
+
+          <div class="field">
+            <label data-i18n="driverAgeLabel">მძღოლის ასაკი (წელი)</label>
+            <input type="number" id="driverAge" value="28" min="17" max="95" step="1">
+          </div>
+
+          <div class="field">
+            <label data-i18n="licenseExpLabel">მართვის მოწმობის გამოცდილება (წელი)</label>
+            <input type="number" id="licenseExp" value="5" min="0" max="70" step="1">
+          </div>
+
+          <div class="field">
+            <label data-i18n="carValueLabel">საბაზრო ღირებულება (USD)</label>
+            <input type="number" id="carValue" value="18000" min="2000" max="250000" step="500">
+          </div>
+
+          <div class="field">
+            <label data-i18n="franchiseLabel">ფრანშიზა</label>
+            <select id="franchise">
+              <option value="0">0% (ნულოვანი)</option>
+              <option value="0.02" selected>2% (სტანდარტული)</option>
+              <option value="0.05">5% (ეკონომ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="health-fields" style="display:none;">
+          <div class="field">
+            <label data-i18n="ageLabel">ასაკი</label>
+            <input type="number" id="personAge" value="28" min="1" max="90">
+          </div>
+          <div class="field">
+            <label data-i18n="healthTierLabel">პაკეტის დონე</label>
+            <select id="healthTier">
+              <option value="basic">ბაზისური</option>
+              <option value="standard" selected>სტანდარტული</option>
+              <option value="premium">პრემიუმი</option>
+            </select>
+          </div>
+          <div class="check-group">
+            <label class="check-field">
+              <input type="checkbox" id="personalDoctorReferral">
+              <span data-i18n="referralLabel">პირადი ექიმის მიმართვით</span>
+            </label>
+            <label class="check-field">
+              <input type="checkbox" id="freeChoice">
+              <span data-i18n="freeChoiceLabel">თავისუფალი არჩევანი</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="property-fields" style="display:none;">
+          <div class="field">
+            <label data-i18n="propValueLabel">ქონების ღირებულება (USD)</label>
+            <input type="number" id="propValue" value="85000" min="10000" max="1500000" step="5000">
+          </div>
+        </div>
+      </aside>
+
+      <div class="offers-grid" id="offersGrid"></div>
+    </div>
+
+    <div class="compare-section" id="compareSection">
+      <h2 style="margin-bottom:14px;" data-i18n="compareTableTitle">პაკეტების შედარების ცხრილი</h2>
+      <div id="compareTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: RULES -->
+  <section id="rules-view" class="view">
+    <div class="hero">
+      <div>
+        <h1 data-i18n="rulesTitle">სადაზღვევო წესები და ტერმინები</h1>
+        <p data-i18n="rulesDesc">ძირითადი ცნებები და პირობები, რომლებიც უნდა იცოდეთ პოლისის გაფორმებამდე.</p>
+      </div>
+    </div>
+    <div class="rules-grid" id="rulesGrid"></div>
+  </section>
+
+  <!-- VIEW 3: DIRECTORY -->
+  <section id="dir-view" class="view">
+    <div class="hero">
+      <div>
+        <h1 data-i18n="dirTitle">ქართული სადაზღვევო კომპანიები</h1>
+        <p data-i18n="dirDesc">ოფიციალური ვებსაიტები და საკონტაქტო ცხელი ხაზები. (საჯარო ლოგოების ჩატვირთვის შეფერხებისას ავტომატურად ჩანაცვლდება ბრენდ-ნიშნით).</p>
+      </div>
+    </div>
+    <div class="dir-grid" id="dirGrid"></div>
+  </section>
+</main>
+
+<div class="compare-bar" id="compareBar">
+  <span id="compareCountText">შერჩეულია: 0</span>
+  <button class="btn btn-primary" id="openCompareBtn" data-i18n="compareNow">შედარება</button>
+  <button class="btn btn-outline" id="clearCompareBtn" data-i18n="clear">გასუფთავება</button>
+</div>
+
+<footer>
+  <div>© 2026 <strong>დაზღვევის კალკულატორი</strong> (Dazgvevis Kalkulatori). ყველა უფლება დაცულია.</div>
+  <div style="margin-top:4px; font-size:0.78rem;">საინფორმაციო შედარების პლატფორმა — საბოლოო ტარიფი და პოლისის პირობები დგინდება უშუალოდ სადაზღვევო კომპანიასთან.</div>
+</footer>
+
+<script>
+const CAR_DATABASE = {
+  "Tesla": ["Model 3", "Model Y", "Model S", "Model X", "Cybertruck"],
+  "Toyota": ["Camry", "RAV4", "Prius", "Corolla", "Land Cruiser", "Highlander", "C-HR"],
+  "BMW": ["3 Series", "5 Series", "X3", "X5", "X7", "M3", "i4"],
+  "Mercedes-Benz": ["C-Class", "E-Class", "S-Class", "GLC", "GLE", "G-Class"],
+  "Audi": ["A4", "A6", "A7", "Q5", "Q7", "Q8", "e-tron"],
+  "Volkswagen": ["Golf", "Passat", "Tiguan", "ID.4", "Touareg"],
+  "Hyundai": ["Tucson", "Elantra", "Santa Fe", "Kona", "Ioniq 5"],
+  "Kia": ["Sportage", "K5", "Sorento", "Optima", "EV6"],
+  "Ford": ["Focus", "Escape", "Explorer", "Mustang", "Bronco"],
+  "Honda": ["Civic", "Accord", "CR-V", "HR-V"],
+  "Lexus": ["RX", "NX", "ES", "IS", "GX"],
+  "Porsche": ["Cayenne", "Macan", "911", "Panamera", "Taycan"]
+};
+
+const HEALTH_BENEFITS = [
+  { key: "emergency", ka: "გადაუდებელი დახმარება", en: "Emergency care", ru: "Неотложная помощь" },
+  { key: "plannedOutpatient", ka: "გეგმური ამბულატორია", en: "Planned outpatient", ru: "Плановая амбулатория" },
+  { key: "medications", ka: "მედიკამენტები", en: "Medications", ru: "Медикаменты" },
+  { key: "diagnostics", ka: "ლაბორატორია და დიაგნოსტიკა", en: "Labs & diagnostics", ru: "Анализы и диагностика" },
+  { key: "hospital", ka: "ჰოსპიტალური მკურნალობა", en: "Hospital care", ru: "Стационар" },
+  { key: "dental", ka: "სტომატოლოგია", en: "Dental care", ru: "Стоматология" }
+];
+
+const AUTO_RISKS = [
+  { key: "accident", ka: "ავტოსაგზაო შემთხვევა", en: "Road accident", ru: "ДТП" },
+  { key: "fire", ka: "ხანძარი | აფეთქება", en: "Fire | Explosion", ru: "Пожар | Взрыв" },
+  { key: "theft", ka: "ვანდალიზმი | ქურდობა | ძარცვა | ყაჩაღობა", en: "Vandalism | Theft | Robbery", ru: "Вандализм | Кража | Грабеж" },
+  { key: "natural", ka: "სტიქიური მოვლენები", en: "Natural disasters", ru: "Стихийные бедствия" },
+  { key: "falling", ka: "საგნის ვარდნა", en: "Falling objects", ru: "Падение предметов" },
+  { key: "unknown", ka: "დაზიანება დაუდგენელ ვითარებაში", en: "Damage in unknown circumstances", ru: "Повреждение при неустановленных обстоятельствах" },
+  { key: "glass", ka: "საქარე მინის დაზიანება", en: "Windshield damage", ru: "Повреждение лобового стекла" }
+];
+
+const INSURERS = [
+  {
+    id: "aldagi",
+    name: { ka: "ალდაგი", en: "Aldagi", ru: "Алдаги" },
+    phone: "2 444 999",
+    url: "https://aldagi.ge",
+    logoUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA8AGoDASIAAhEBAxEB/8QAHAABAAIDAQEBAAAAAAAAAAAAAAUHBAYIAwEC/8QANhAAAQQCAQICBQkJAAAAAAAAAQACAwQFEQYSITFBBxNRstEUIiM2YXF0k6EWJCZEVGSDkcH/xAAbAQEAAgMBAQAAAAAAAAAAAAAAAQUCAwQGB//EACoRAAEDAwIFAgcAAAAAAAAAAAABAhEDBAUSMSFhcaHhFCIVM0FCUVKR/9oADAMBAAIRAxEAPwDstERAEREB+ZZI4Y3SSyNjY0bc5x0B95WuXuccdqvLGW3WnDxEDOof77D9VVPOs5kcjyG9Xt2nur17L44oQdMaGuIHbzPbxKh4pda7rzlzm3I5W0m7fkqamS9ytYhcTOf457tNpWte0lvxUlT5birBAd66EnzezY/TapqvPojupOpZ0R3Wqnl688VT+GVO8cu5dlaxBZj9ZXlZK32tO16qq8ZkpKzxLHM6MjuXA+SsXj152SwdLIOABsQtk0PtG1dWd6lxwiFO+nWR/D6meiIu42hERAEREAREQHNnKX/xTlh/eze+VhxyaWRyztynLfjZvfKj2O0vn1X5juqnjnP969SSil0s6vPrzUNG/wC1exsCNvUfHyHtWLXQbmVY3JPL5ExUXQsd9JMOn7m+Z/4rs4H9S8N+Ci90LnKWR8she87J/RdG8D+peH/BRe6Fe4Nyuqu6HfjKq1Kzl5E2iIvTF4EREAREQBERAc3csqWxynLfutjRuykfRO7gvOj4KM+SWh/K2PynfBXvmuRZzDZ6rFdw9J+Ju3W1ILEN0mYOc0uBdGWAa+aR2d7FAQ+kvJQ4uHL5LjkMVK7i58lS9Tf65HNia13Q8FgDSQ4dwTpUD8CjnK7Xvy8lK7EIrlXX28lUCvbHhUsfku+C+GrbJ2atg/4nfBXhi+TcktXMhh7GCx8GWgpRXK7W5Bz4ZGPe5oDndALSOk+APksZ/NcvHjMibNHB4+9jLzatr5ZlTHWLXRCQOZJ0bJ05o6SPasfgCfv28kLh0X7+3kpf5Ja/pbH5LvgujOERvi4fiI5GOY9tOIFrhog9I8QtTq+kHLZSnjX4Xj9aWezjH5KZti/6tjI2SdGmuDD1EnuCQO2luvGsozN8ex+YjidCy7WjsCNx2WB7QdE+fiu6xxvpHK7VM8jrs7FLZyrqmSQREVmWAREQBERAEREBU1m3mMleo4O3RzE1+ryeWyXyU3iJlQGXocJddHT0uaB32sWpDFlfRI7AtwmT/aPF4CSs2OahLG5rnNa17GOcA1xJA7AnelcaKZIgp2tJlRXn5NWyWcyN6KehWtNbhH1HsqMmL5A2MjcnZzuoja8nu9bykcptYLKzYV2dkm+fjJHP6DQbEH+qLerXWCN6VzokiCn+BY69DlJJn4u5Vhlw+SdE2Ss6PQkvOfG3WvmktIIb468lYHo1ilg9H3HoZ4nxSx42Br2PaWuaRGNgg9wVsCIqyICIigkIiID/2Q==",
+    autoRate: 0.044,
+    healthBase: 75,
+    propRate: 0.0022,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: true, unknown: true, glass: true },
+    autoBenefits: {
+      ka: "ევაკუატორი 24/7 • საქარე მინის დაფარვა ფრანშიზის გარეშე • გზისპირა დახმარება • ონლაინ ზარალის დარეგულირება",
+      en: "24/7 tow truck • Zero-deductible windshield • Roadside assistance • Online claims settlement",
+      ru: "Эвакуатор 24/7 • Лобовое стекло без франшизы • Помощь на дороге • Онлайн-урегулирование"
+    },
+    healthPlans: {
+      ka: "ბაზისური: გადაუდებელი, ექიმი • სტანდარტული: ამბულატორია, მედიკამენტები • პრემიუმი: სტომატოლოგია, VIP კლინიკები",
+      en: "Basic: Emergency, GP • Standard: Outpatient, meds • Premium: Dental, VIP clinics",
+      ru: "Базовый: Экстренная, врач • Стандарт: Амбулатория, лекарства • Премиум: Стоматология, VIP"
+    },
+    features: {
+      ka: ["ევაკუატორი 24/7", "მინების აღდგენა ფრანშიზის გარეშე", "ონლაინ ზარალი"],
+      en: ["24/7 tow truck", "Zero-deductible glass", "Online claims"],
+      ru: ["Эвакуатор 24/7", "Стекла без франшизы", "Онлайн-урегулирование"]
+    }
+  },
+  {
+    id: "gpi",
+    name: { ka: "ჯიპიაი (GPI)", en: "GPI Holding", ru: "GPI Holding" },
+    phone: "2 505 111",
+    url: "https://gpih.ge",
+    logoUrl: "data:image/jpeg;base64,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",
+    autoRate: 0.042,
+    healthBase: 72,
+    propRate: 0.0021,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: true, unknown: false, glass: true },
+    autoBenefits: {
+      ka: "ავტო-ასისტანსი • მობილური აპლიკაციით ზარალის დაფიქსირება • სწრაფი ანაზღაურება • საერთაშორისო დაფარვის ოფცია",
+      en: "Auto assistance • Mobile app claim reporting • Fast payout • Optional international coverage",
+      ru: "Авто-ассистанс • Заявка через приложение • Быстрая выплата • Опция зарубежного покрытия"
+    },
+    healthPlans: {
+      ka: "ბაზისური: ჰოსპიტალური • სტანდარტული: ექიმთან ვიზიტი, ანალიზები • პრემიუმი: ოჯახი, მედიკამენტები",
+      en: "Basic: Hospital • Standard: Doctor, labs • Premium: Family, meds",
+      ru: "Базовый: Стационар • Стандарт: Врач, анализы • Премиум: Семья, лекарства"
+    },
+    features: {
+      ka: ["საერთაშორისო დაფარვის ვარიანტი", "მობილური აპლიკაცია", "სწრაფი ანაზღაურება"],
+      en: ["Optional intl. cover", "Mobile app", "Fast payout"],
+      ru: ["Опция зарубежного покрытия", "Мобильное приложение", "Быстрая выплата"]
+    }
+  },
+  {
+    id: "tbc",
+    name: { ka: "თიბისი დაზღვევა", en: "TBC Insurance", ru: "TBC Страхование" },
+    phone: "2 42 22 22",
+    url: "https://tbcinsurance.ge",
+    logoUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA8AEQDASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAUHAgQGCAP/xAAsEAACAQMDAgUDBQEAAAAAAAABAgMABBEFITEGEhMiQVFhBxUyFiNxgaEU/8QAGAEBAAMBAAAAAAAAAAAAAAAAAAECAwX/xAAgEQACAgICAgMAAAAAAAAAAAAAAQIRAyEEBUHwElFh/9oADAMBAAIRAxEAPwD2XSlKAUpUb1LrNroOkSahdnIVlSNAd5JGIVVHySRVoQc5KMVbYJKlc90N1ZYdV2FzPaqYprW4eCeFmyUIJAPyGAyD/I9K6GrZcU8U3CapoClKVmBSlKAUpSgFUH9XepLvX/qLp3T2ko9xBpd0jNGnEkysC5PoAgGMnYear8NVdqP0hjnS5gsuoZ7C2uWLTJFbAtNk5/ckLdz7+hOPiuv02fj4MzyZnutabW/Ovf1EPZwXTF5ddE9fXOtW1zb6h09PdPFdXFnMJUSJnJVnA3QqSDuMc4JzXo1GV0DqwZSMgg5BFVBp30Qhsbpbm36rvopV27orZFOPUHJII9wcg+1WvpVnHp2m29jCWMcEaxqT7AY/r+PSte65HG5EozxS+TSpumr+rvz7qiIqjZpSlcMsKUpQGFxGZbeSJZGjLqVDryuRzVcXPRv2vThLf6/aWUZZAzMzpH3gOEIJb8hkEfOfirKrV1awh1KyNpOzqhkjfKHByjq4/wBUUBX66EL0rFJ1jZTO1zcRw+G/mR5D3MqgNyfNlfQHA2qUsdIkXUhqOpdRW0rmF7eTwmIKhgcIN+B3KdxnIBqR0jo6x0rVm1OzvLxJ3mkdwShVlchmTHbxkDcb7c1st0zY+I0scs6SsCCwIPPbg8cjt2PIyaAjG0dEhWzXV7ZROW2U9ncTkAKAeDx6/iMe1ZfabZopJX1OznleIEsz+m4wWB3XCtgkcqOcYqT/AE7bF1kNzcl4z+23cB2jOQOPNuSd8/4K+f6V04BAJLkeH+B8TJA83lyRuMt3YPqBQGnbaXJcOP8Am1G0eSNo38RAxII3DkZ5IIBHtjccV0GlW8trYpDM4d1J4JIAJJAGd8Abf1WGn2AtLi4n8eSV7ghn7gB5gAM7D4rdoBSlKAUpSgFKUoBSlKAUpSgFKUoD/9k=",
+    autoRate: 0.041,
+    healthBase: 70,
+    propRate: 0.002,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: true, unknown: true, glass: true },
+    autoBenefits: {
+      ka: "ციფრული პოლისი • 0%-იანი განვადება • პარტნიორი სერვისცენტრები • ფასდაკლებები საწვავსა და რეცხვაზე",
+      en: "Digital policy • 0% installment option • Partner garages • Fuel & car wash discounts",
+      ru: "Цифровой полис • Рассрочка 0% • Партнерские СТО • Скидки на топливо и мойку"
+    },
+    healthPlans: {
+      ka: "ბაზისური: გადაუდებელი • სტანდარტული: ციფრული კონსულტაცია, კვლევები • პრემიუმი: სრული პაკეტი",
+      en: "Basic: Emergency • Standard: Telehealth, diagnostics • Premium: Full cover",
+      ru: "Базовый: Экстренная • Стандарт: Телемедицина, анализы • Премиум: Полный пакет"
+    },
+    features: {
+      ka: ["ციფრული პოლისი", "განვადების მოქნილი პირობები", "პარტნიორი სერვისები"],
+      en: ["Digital policy", "Flexible installments", "Partner garages"],
+      ru: ["Цифровой полис", "Гибкая рассрочка", "Партнерские СТО"]
+    }
+  },
+  {
+    id: "imedi",
+    name: { ka: "იმედი L", en: "Imedi L", ru: "Имеди L" },
+    phone: "2 922 222",
+    url: "https://imedil.ge",
+    logoUrl: "data:image/png;base64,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",
+    autoRate: 0.045,
+    healthBase: 78,
+    propRate: 0.0023,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: true, unknown: true, glass: false },
+    autoBenefits: {
+      ka: "24/7 ქოლ-ცენტრი • ევაკუატორი • ტექნიკური დახმარება გზაზე • მოქნილი ფრანშიზის პირობები",
+      en: "24/7 call center • Tow truck • Roadside technical aid • Flexible deductible options",
+      ru: "Колл-центр 24/7 • Эвакуатор • Техпомощь на дороге • Гибкая франшиза"
+    },
+    healthPlans: {
+      ka: "ბაზისური: სასწრაფო • სტანდარტული: პოლიკლინიკა, ექიმი • პრემიუმი: ორსულობა, სტომატოლოგია",
+      en: "Basic: Ambulance • Standard: Clinic, GP • Premium: Maternity, dental",
+      ru: "Базовый: Скорая • Стандарт: Поликлиника • Премиум: Ведение беременности, зубы"
+    },
+    features: {
+      ka: ["ფართო კლინიკების ქსელი", "ოჯახის პაკეტები", "24/7 ქოლ-ცენტრი"],
+      en: ["Wide clinic network", "Family plans", "24/7 call center"],
+      ru: ["Широкая сеть клиник", "Семейные планы", "Колл-центр 24/7"]
+    }
+  },
+  {
+    id: "irao",
+    name: { ka: "ირაო", en: "Irao", ru: "Ирао" },
+    phone: "2 949 949",
+    url: "https://irao.ge",
+    logoUrl: "data:image/jpeg;base64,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",
+    autoRate: 0.043,
+    healthBase: 74,
+    propRate: 0.0021,
+    healthPct: {
+      basic: { emergency: 100, plannedOutpatient: 60, medications: 50, diagnostics: 60, hospital: 80, dental: 30 },
+      standard: { emergency: 100, plannedOutpatient: 80, medications: 60, diagnostics: 80, hospital: 90, dental: 50 },
+      premium: { emergency: 100, plannedOutpatient: 90, medications: 80, diagnostics: 90, hospital: 100, dental: 75 }
+    },
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: false, unknown: true, glass: true },
+    autoBenefits: {
+      ka: "Vienna Insurance Group-ის სტანდარტი • საგზაო ასისტანსი • ინდივიდუალური ლიმიტები • პარტნიორი ავტოსერვისები",
+      en: "Vienna Insurance Group standards • Road assistance • Custom limits • Partner auto services",
+      ru: "Стандарты VIG • Дорожный ассистанс • Гибкие лимиты • Партнерские автосервисы"
+    },
+    healthPlans: {
+      ka: "ბაზისური: გადაუდებელი • სტანდარტული: ამბულატორია • პრემიუმი: საზღვარგარეთ დაფარვა",
+      en: "Basic: Emergency • Standard: Outpatient • Premium: Abroad coverage",
+      ru: "Базовый: Экстренная • Стандарт: Амбулатория • Премиум: За рубежом"
+    },
+    features: {
+      ka: ["Vienna Insurance Group სტანდარტი", "საგზაო ასისტანსი", "ინდივიდუალური ლიმიტები"],
+      en: ["VIG standards", "Road assistance", "Custom limits"],
+      ru: ["Стандарты VIG", "Дорожный ассистанс", "Гибкие лимиты"]
+    }
+  },
+  {
+    id: "wizer",
+    name: { ka: "პსპ / ვაიზერი", en: "PSP / Wizer", ru: "PSP / Wizer" },
+    phone: "2 400 100",
+    url: "https://wizer.ge",
+    logoUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA8AGoDASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAYHAwUBAgQI/8QAORAAAQMDAwEEBwMNAAAAAAAAAQACAwQFEQYSITEHExQiQVRhgZGT0TJR0ggXJUJDRFVxcoKSseH/xAAbAQEAAgMBAQAAAAAAAAAAAAAAAQMCBAUGCP/EAC4RAAEDAwIFAwEJAAAAAAAAAAEAAhEDBCExQQUGEhNRFZHwIjJSYWJxgaHB0f/aAAwDAQACEQMRAD8AsNEReZXy+iIiIiIiIiIiIiIiIiIiIiIiIi1Wq79R6bskt2rmSvhjc1uyIAucXHAxkgLaqq/yi68RWO2W0OANRUumcM/qsbj/AG5XW1IVarWFdfgPD28R4jStnaOOf0GT/AXq/PNpv+HXX/CP8SHtl04Dg227A/0M/Eq7o5NF2KnttynBvNy8Gxz6BpAgZMcndI/08FvkGeQcqVapq+zGLVMt+rah12qZGMLqClAdD3gGC5x4B9HGccdCum61oB0Bjj8+ZXvq3L3CKdUMba1XAgwROSCMRsM/aMDxKsDR+rotUAy0NmucNIP3moaxsZP3N8xLvcMKSKiL32wXeaPw9joaS1wNG1jnYkeAOmBw0fArediFwuNyqr3qG83GpqxTxNiDpZCQ3q92B0HDW9AtatYvYw1CIHjUrgcU5RuLe3qXr2ikwRDJLnGSAJOm+3srUNbRgPJq6cCN4Y8963yuPQHng+xH1tGwyh9XTtMOO9zK0bM9N3PHvXzwzxtTpF1/qGGO2R3dtVKC3msnfJk/2sYMD2uKkWoLXURaIooKxn6Y1dd45qoY5DSdzWfyaC33kqTYtaQC7ePn7KyryhRpPax1fJd04GhEF2+zZJ8YBzMXHNcKCFwbNXUsZLQ4B8zQSD0PJ6I+4UDIWTOraVscmQx5maGux1wc8qle0G4aPvOq32x7KW2w0mIau5yQvklcI/L3cTRkADGNxH/eO0QWOnvOnrJSTUNPaqC3GaMV0MksZMpyNzW+YkgZ9HKhtkD0gzJzoq6HKTanZa8va54Lj9GgAnBBMkmBGsGSBgK6xcKAwumFdSmJrg0v75u0E9BnPVZKapp6lpdTVEUzQcExvDgPgqUvtHS1GkNMWOyxWuWS8XJ07zTQPhgmMeWglrvMByAT7DhSPsVtsPjr1emxU1vnMvgpbbTNLY6csPJOSck9fisKlq1lMvn5Mf6tW85doW9lUue6ZBIALcmHdOcyJIdtGIOTCs1ERaS8mi6SRRSEGSJj8dNzQcLuiKQSNFi8NTerw/LH0Tw1N6vD8sfRZUSSp63eVi8NTerw/LH0Xku/iKegxbaYGV00YcGMH2Nw3nHT7II94WwRSHQVmyqWuDjmNjooRDNrE08EFVS7Xd/GxxhgYWubt3OdzkN5fggj9m7BGRnvXVWr5qMPpqOVs0eQd0UbSHAyOO3IdkACJoOPNk9OomiK7vD7oXS9VbM9hnsodUSapkqKuOC3RRteyNlJK+BmN7ZAJJHjJIDgSQD0AHpykVRqSYsmqrfPFKIe+bAymiew5D3GN7zyCPKwbeeM85OJiijvflCx9UHTHZb7fhH9e8nErV6ZZVmy0slyy6r25fviDC0/cAGjA93xWza1rSS1rQTySBjK5RVOMmVz61XuPc+Ik6DRERFCqREREREREREREREREREREREREREREX//2Q==",
+    autoRate: 0.04,
+    healthBase: 69,
+    propRate: 0.0019,
+    risks: { accident: true, fire: true, theft: true, natural: false, falling: true, unknown: true, glass: true },
+    autoBenefits: {
+      ka: "მარტივი ონლაინ გაფორმება • კონკურენტული ტარიფი • სწრაფი კომუნიკაცია • ბენეფიტები პარტნიორ ქსელში",
+      en: "Easy online checkout • Competitive rate • Fast communication • Partner network perks",
+      ru: "Простое онлайн-оформление • Выгодный тариф • Быстрая связь • Бонусы у партнеров"
+    },
+    healthPlans: {
+      ka: "ბაზისური: მედიკამენტები 50% • სტანდარტული: PSP ქსელი, ექიმი • პრემიუმი: სრული ლიმიტი",
+      en: "Basic: 50% meds • Standard: PSP network, GP • Premium: Full limit",
+      ru: "Базовый: Лекарства 50% • Стандарт: Сеть PSP • Премиум: Полный лимит"
+    },
+    features: {
+      ka: ["აფთიაქების ქსელის ბენეფიტები", "მარტივი ონლაინ გაფორმება", "კონკურენტული ტარიფი"],
+      en: ["Pharmacy perks", "Easy online checkout", "Competitive rate"],
+      ru: ["Бонусы в аптеках", "Быстрое оформление", "Выгодный тариф"]
+    }
+  },
+  {
+    id: "ardi",
+    name: { ka: "არდი", en: "Ardi", ru: "Арди" },
+    phone: "2 111 700",
+    url: "https://ardi.ge",
+    logoUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA8ADwDASIAAhEBAxEB/8QAGgABAQADAQEAAAAAAAAAAAAAAAYBBQcEA//EAC8QAAEDBAAFAgUDBQAAAAAAAAECAwQABQYRBxIhMUFRYRMUIjKBFRZSIzNCcZH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIEAwf/xAAlEQACAQMDBAIDAAAAAAAAAAAAAQIDESEEMVESQWGhE3EUM+H/2gAMAwEAAhEDEQA/AObmlDStp5IKUrGxvWxv03QGaUpQClKUANKGqHh7jn7nydi3OvfLQW0qkT5PhiM2OZxe/HToPciovZF6dOVSShHdm0xLH7TAsQzLMG3XLWXC3b7e2vkcuTqfuG+6Wk/5K/A6174nE9bs5ES74zjrmOKUEPW1i3IRyN9iUOD6wsDqFb7ip3iDkn7lyBUiMz8rbIqBGtsUdEx46OiE69T3Puanara+5rlqfhfRReF35+/HjjyUXEfHkYvmE20sPF+IkpehvHr8RhxIU2rfk6Oj7g1O1f5if1/hdi+Rg88q1qXY5p310n6459fsKh+KhHI77bfxHGHUI/kpBA/6amLwctVTUajcFh5X08+tj50pSrGYGul45arrF4TOps9tlzLtlcsxkJjslahCjnaz07BThAO+mhXNPNVb3ETLjjkPHYt3dt9siMhlDEP+lzjyVKH1KJJJPXXXtVWm9jVpKlOm5Od9rK3n+XNoOGqrUA7m2T2fGk9zGLnzUwj2Zb3r8msG58MLKOW3Y7dsmkAf37rJ+WY36hprqR7KNQSiVKKiSVKOyT3P+6xS3LJ/JhD9UEvLy/ePR2rhhxIn3G7ScXiRbHjKLnGU1bnLfCS2lmYBtpSirmKt9U9f5DVST/E7iVbLm/HuN+mLeYcU1JiTGkON7B0pC0FOteKg0KUhYWhRSpJ2CDog+oq9PEdqcWZmRYZYL7d2UJSm4SQ4lbvL9pdSkhLh8bPeo6UnsaYa6pUgoyqOLXfNrcY47Hk4vW23wcigzLbERBZu9rjXJUNH2xlupPMgDwNjYHgGoytjkt7uORXuReLq/wDGlyCCohPKlIA0lKQOyQAABWuqywjDqJxnVlKKwwaUNKk4ilKUApSlAKUpQH//2Q==",
+    autoRate: 0.043,
+    healthBase: 76,
+    propRate: 0.0022,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: true, unknown: false, glass: true },
+    autoBenefits: {
+      ka: "პერსონალური მენეჯერი • ევაკუატორის სერვისი • სწრაფი შეფასება და ანაზღაურება • ფართო სერვის-ქსელი",
+      en: "Personal manager • Tow truck service • Fast appraisal & payout • Wide service network",
+      ru: "Личный менеджер • Эвакуатор • Быстрая оценка и выплата • Широкая сеть СТО"
+    },
+    healthPlans: {
+      ka: "ბაზისური: პირადი ექიმი • სტანდარტული: კვლევები, მედიკამენტები • პრემიუმი: ოფთალმოლოგია, სტომატოლოგია",
+      en: "Basic: Personal GP • Standard: Labs, meds • Premium: Vision, dental",
+      ru: "Базовый: Личный врач • Стандарт: Анализы • Премиум: Зрение, зубы"
+    },
+    features: {
+      ka: ["პირადი ექიმის სერვისი", "პროფილაქტიკური კვლევები", "მრავალწლიანი გამოცდილება"],
+      en: ["Personal doctor", "Checkups included", "Experienced insurer"],
+      ru: ["Личный врач", "Профосмотры", "Опытный страховщик"]
+    }
+  },
+  {
+    id: "benefits",
+    name: { ka: "ბენეფიტსი", en: "Benefits", ru: "Benefits" },
+    phone: "2 500 005",
+    url: "https://benefits.ge",
+    logoUrl: "data:image/png;base64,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",
+    autoRate: 0.041,
+    healthBase: 71,
+    propRate: 0.002,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: false, unknown: false, glass: true },
+    autoBenefits: {
+      ka: "სწრაფი რეგისტრაცია • მოქნილი კასკო პაკეტები • კორპორატიული და ინდივიდუალური პირობები",
+      en: "Quick registration • Flexible CASCO plans • Corporate & individual terms",
+      ru: "Быстрая регистрация • Гибкие пакеты КАСКО • Корп. и личные условия"
+    },
+    healthPlans: {
+      ka: "ბაზისური: გადაუდებელი • სტანდარტული: ამბულატორია • პრემიუმი: გაფართოებული პაკეტი",
+      en: "Basic: Emergency • Standard: Outpatient • Premium: Extended plan",
+      ru: "Базовый: Экстренная • Стандарт: Амбулатория • Премиум: Расширенный"
+    },
+    features: {
+      ka: ["კორპორატიული და ინდივიდუალური", "სწრაფი რეგისტრაცია", "მოქნილი პაკეტები"],
+      en: ["Corporate & personal", "Quick registration", "Flexible plans"],
+      ru: ["Корп. и личные планы", "Быстрая регистрация", "Гибкие условия"]
+    }
+  },
+  {
+    id: "euroins",
+    name: { ka: "ევროინსი", en: "Euroins", ru: "Евроинс" },
+    phone: "2 242 242",
+    url: "https://euroins.ge",
+    logoUrl: "data:image/jpeg;base64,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",
+    autoRate: 0.039,
+    healthBase: 68,
+    propRate: 0.0019,
+    risks: { accident: true, fire: true, theft: true, natural: true, falling: true, unknown: false, glass: false },
+    autoBenefits: {
+      ka: "ევროპული ჯგუფის სტანდარტი • ბიუჯეტური კასკო • საგზაო დახმარება • მესამე პირის დაფარვის ოფცია",
+      en: "European group standard • Budget CASCO • Roadside support • Optional TPL",
+      ru: "Стандарты европейской группы • Бюджетное КАСКО • Помощь на дороге • Опция ОСАГО"
+    },
+    healthPlans: {
+      ka: "ბაზისური: სასწრაფო • სტანდარტული: ექიმი, ანალიზები • პრემიუმი: ევროპული დაფარვა",
+      en: "Basic: Ambulance • Standard: GP, labs • Premium: EU coverage",
+      ru: "Базовый: Скорая • Стандарт: Врач, анализы • Премиум: Покрытие в ЕС"
+    },
+    features: {
+      ka: ["ევროპული ჯგუფის გამოცდილება", "ბიუჯეტური კასკო", "საგზაო დახმარება"],
+      en: ["European group", "Budget CASCO", "Roadside support"],
+      ru: ["Европейская группа", "Бюджетное КАСКО", "Помощь на дороге"]
+    }
+  }
+];
+
+const RULES = [
+  {
+    ka: { t: "რა არის კასკო (CASCO)?", d: "ავტომობილის ნებაყოფლობითი დაზღვევა, რომელიც ანაზღაურებს ზიანს ავტოსაგზაო შემთხვევის, ქურდობის, ძარცვის, სტიქიური მოვლენების ან მესამე პირთა მართლსაწინააღმდეგო ქმედებისას." },
+    en: { t: "What is CASCO?", d: "Voluntary auto insurance covering damage from collisions, theft, vandalism, natural disasters, and third-party acts." },
+    ru: { t: "Что такое КАСКО?", d: "Добровольное автострахование от ДТП, угона, стихийных бедствий и противоправных действий третьих лиц." }
+  },
+  {
+    ka: { t: "რა არის ფრანშიზა?", d: "ზიანის ის ნაწილი, რომელსაც დაზღვეული თავად ფარავს. შეიძლება იყოს უპირობო (ყოველთვის აკლდება ანაზღაურებას) ან პირობითი (გარკვეულ ზღვარზე მეტი ზიანისას არ აკლდება)." },
+    en: { t: "What is a Franchise / Deductible?", d: "The portion of loss borne by the insured. May be unconditional (always deducted) or conditional (waived above a threshold)." },
+    ru: { t: "Что такое франшиза?", d: "Часть ущерба, которую покрывает сам страхователь. Бывает безусловной и условной." }
+  },
+  {
+    ka: { t: "მესამე პირის დაზღვევა (MTPL / TPL)", d: "ანაზღაურებს სხვა მძღოლის ავტომობილზე, ქონებაზე ან ჯანმრთელობაზე თქვენ მიერ მიყენებულ ზიანს." },
+    en: { t: "Third-Party Liability (TPL)", d: "Covers damage you cause to another driver's vehicle, property, or health." },
+    ru: { t: "Страхование ответственности (ОСАГО/TPL)", d: "Покрывает ущерб, причиненный вами имуществу или здоровью третьих лиц." }
+  },
+  {
+    ka: { t: "სადაზღვევო პრემია", d: "სადაზღვევო პოლისის საფასური, რომელსაც მომხმარებელი იხდის ერთიანად ან გრაფიკით დაფარვის სანაცვლოდ." },
+    en: { t: "Insurance Premium", d: "The price paid for a policy, either lump-sum or in installments, in exchange for coverage." },
+    ru: { t: "Страховая премия", d: "Плата за полис (единовременно или в рассрочку) в обмен на страховую защиту." }
+  }
+];
+
+const I18N = {
+  ka: {
+    siteTitle: "დაზღვევის კალკულატორი",
+    siteSub: "საქართველოს სადაზღვევო ბაზრის შედარება",
+    navCalc: "კალკულატორი",
+    navRules: "წესები და ტერმინები",
+    navDir: "კომპანიები და კონტაქტები",
+    heroTitle: "დაზღვევის კალკულატორი",
+    heroDesc: "შეიყვანეთ ავტომობილის მარკა და მოდელი ხელით (ავტო-დასრულებით), შეარჩიეთ პაკეტის ტიპი და შეადარეთ 9 ქართული სადაზღვევო კომპანიის სავარაუდო პირობები და საკონტაქტო ნომრები.",
+    catAuto: "ავტოდაზღვევა (კასკო)",
+    catHealth: "ჯანმრთელობის დაზღვევა",
+    catProperty: "ქონების დაზღვევა",
+    paramsTitle: "მონაცემების შეყვანა",
+    carMakeLabel: "მარკა (ჩაწერეთ მაგ. T → Tesla, Toyota)",
+    carModelLabel: "მოდელი (ხელით ან სიიდან)",
+    driverAgeLabel: "მძღოლის ასაკი (წელი)",
+    licenseExpLabel: "მართვის მოწმობის გამოცდილება (წელი)",
+    expUnder1: "1 წლამდე",
+    exp1to3: "1–3 წელი",
+    exp3plus: "3+ წელი",
+    carValueLabel: "საბაზრო ღირებულება (USD)",
+    franchiseLabel: "ფრანშიზა",
+    ageLabel: "ასაკი",
+    healthTierLabel: "პაკეტის დონე",
+    referralLabel: "პირადი ექიმის მიმართვით",
+    freeChoiceLabel: "თავისუფალი არჩევანი",
+    propValueLabel: "ქონების ღირებულება (USD)",
+    compareTableTitle: "პაკეტების შედარების ცხრილი",
+    rulesTitle: "სადაზღვევო წესები და ტერმინები",
+    rulesDesc: "ძირითადი ცნებები და პირობები, რომლებიც უნდა იცოდეთ პოლისის გაფორმებამდე.",
+    dirTitle: "ქართული სადაზღვევო კომპანიები",
+    dirDesc: "ოფიციალური ვებსაიტები და საკონტაქტო ცხელი ხაზები.",
+    compareNow: "შედარება",
+    clear: "გასუფთავება",
+    addCompare: "+ შედარება",
+    addedCompare: "✓ დამატებულია",
+    website: "ვებსაიტი",
+    estYear: "წლიური (ფასდაკლებით)",
+    estMonth: "თვიური სავარაუდო",
+    autoBenefitsLabel: "ავტოდაზღვევის ბენეფიტები:",
+    healthPlansLabel: "ჯანმრთელობის პაკეტები:",
+    tableParam: "პარამეტრი",
+    tablePrice: "ფასი (თვე / წელი)",
+    tablePhone: "ცხელი ხაზი",
+    tablePlans: "პაკეტების ინფორმაცია",
+    tableCoverage: "დაფარვა"
+  },
+  en: {
+    siteTitle: "Insurance Calculator",
+    siteSub: "Georgian Insurance Market Comparison",
+    navCalc: "Calculator",
+    navRules: "Rules & Terms",
+    navDir: "Companies & Contacts",
+    heroTitle: "Insurance Calculator",
+    heroDesc: "Type any car make and model manually with autocomplete, pick a coverage type, and compare estimated terms and hotlines across 9 Georgian insurers.",
+    catAuto: "Auto Insurance (CASCO)",
+    catHealth: "Health Insurance",
+    catProperty: "Property Insurance",
+    paramsTitle: "Input Parameters",
+    carMakeLabel: "Make (type e.g. T → Tesla, Toyota)",
+    carModelLabel: "Model (manual or list)",
+    driverAgeLabel: "Driver age (years)",
+    licenseExpLabel: "Driver license experience (years)",
+    expUnder1: "Under 1 year",
+    exp1to3: "1–3 years",
+    exp3plus: "3+ years",
+    carValueLabel: "Market Value (USD)",
+    franchiseLabel: "Franchise / Deductible",
+    ageLabel: "Age",
+    healthTierLabel: "Plan Tier",
+    referralLabel: "By personal doctor referral",
+    freeChoiceLabel: "Free choice",
+    propValueLabel: "Property Value (USD)",
+    compareTableTitle: "Package Comparison Table",
+    rulesTitle: "Insurance Rules & Terms",
+    rulesDesc: "Key terms to understand before purchasing a policy.",
+    dirTitle: "Georgian Insurance Companies",
+    dirDesc: "Official websites and customer hotlines.",
+    compareNow: "Compare",
+    clear: "Clear",
+    addCompare: "+ Compare",
+    addedCompare: "✓ Added",
+    website: "Website",
+    estYear: "Annual (discounted)",
+    estMonth: "Est. monthly",
+    autoBenefitsLabel: "Auto insurance benefits:",
+    healthPlansLabel: "Health plans:",
+    tableParam: "Parameter",
+    tablePrice: "Price (Month / Year)",
+    tablePhone: "Hotline",
+    tablePlans: "Plan details",
+    tableCoverage: "Coverage"
+  },
+  ru: {
+    siteTitle: "Калькулятор страхования",
+    siteSub: "Сравнение страхового рынка Грузии",
+    navCalc: "Калькулятор",
+    navRules: "Правила и термины",
+    navDir: "Компании и контакты",
+    heroTitle: "Калькулятор страхования",
+    heroDesc: "Введите марку и модель авто вручную с автоподбором, выберите тип полиса и сравните ориентировочные тарифы и горячие линии 9 компаний Грузии.",
+    catAuto: "Автострахование (КАСКО)",
+    catHealth: "Медицинское страхование",
+    catProperty: "Страхование имущества",
+    paramsTitle: "Параметры",
+    carMakeLabel: "Марка (например T → Tesla, Toyota)",
+    carModelLabel: "Модель (вручную или из списка)",
+    driverAgeLabel: "Возраст водителя (лет)",
+    licenseExpLabel: "Стаж водительского удостоверения (лет)",
+    expUnder1: "До 1 года",
+    exp1to3: "1–3 года",
+    exp3plus: "3+ лет",
+    carValueLabel: "Рыночная стоимость (USD)",
+    franchiseLabel: "Франшиза",
+    ageLabel: "Возраст",
+    healthTierLabel: "Уровень пакета",
+    referralLabel: "По направлению личного врача",
+    freeChoiceLabel: "Свободный выбор",
+    propValueLabel: "Стоимость имущества (USD)",
+    compareTableTitle: "Таблица сравнения пакетов",
+    rulesTitle: "Правила и термины",
+    rulesDesc: "Ключевые понятия перед оформлением полиса.",
+    dirTitle: "Страховые компании Грузии",
+    dirDesc: "Официальные сайты и горячие линии.",
+    compareNow: "Сравнить",
+    clear: "Очистить",
+    addCompare: "+ Сравнить",
+    addedCompare: "✓ Добавлено",
+    website: "Сайт",
+    estYear: "Годовой (со скидкой)",
+    estMonth: "Оценка / мес.",
+    autoBenefitsLabel: "Преимущества автострахования:",
+    healthPlansLabel: "Пакеты здоровья:",
+    tableParam: "Параметр",
+    tablePrice: "Цена (Мес. / Год)",
+    tablePhone: "Горячая линия",
+    tablePlans: "Информация о пакетах",
+    tableCoverage: "Покрытие"
+  }
+};
+
+let currentLang = localStorage.getItem("dk_lang") || "ka";
+let currentCat = "auto";
+let selectedForCompare = new Set(["aldagi", "tbc"]);
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ka[key] || key;
+}
+
+function applyLang() {
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    el.textContent = t(k);
+  });
+  renderOffers();
+  renderRules();
+  renderDirectory();
+  updateCompareBar();
+  if (document.getElementById("compareSection").classList.contains("open")) {
+    renderCompareTable();
+  }
+}
+
+function logoBadgeHTML(ins) {
+  const label = ins.name[currentLang] || ins.name.ka;
+  return `
+    <div class="insurer-head">
+      <div class="logo-badge">
+        <img src="${ins.logoUrl}" alt="${label}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <span class="logo-fallback" style="display:none;">${label}</span>
+      </div>
+      <span class="insurer-name">${label}</span>
+    </div>
+  `;
+}
+
+function getLicenseMultiplier() {
+  const exp = Math.max(0, Number(document.getElementById("licenseExp").value) || 0);
+  const age = Math.max(17, Number(document.getElementById("driverAge").value) || 28);
+  let expMult = 1.0;
+  if (exp < 1) expMult = 1.35;
+  else if (exp < 3) expMult = 1.15;
+
+  let ageMult = 1.0;
+  if (age < 21) ageMult = 1.3;
+  else if (age < 25) ageMult = 1.12;
+  else if (age > 65) ageMult = 1.15;
+
+  return expMult * ageMult;
+}
+
+function getVehicleRiskMultiplier() {
+  const make = (document.getElementById("carMakeInput").value || "").trim().toLowerCase();
+  const model = (document.getElementById("carModelInput").value || "").trim().toLowerCase();
+  const brandMults = {
+    "porsche": 1.38,
+    "mercedes-benz": 1.24,
+    "bmw": 1.22,
+    "audi": 1.18,
+    "tesla": 1.26,
+    "lexus": 1.12,
+    "toyota": 0.96,
+    "honda": 0.95,
+    "hyundai": 0.94,
+    "kia": 0.94,
+    "volkswagen": 1.02,
+    "ford": 0.98
+  };
+  let mult = brandMults[make] || 1.0;
+  // Add small deterministic adjustment per make+model string so every car model yields its own price
+  const key = (make + " " + model).trim();
+  if (key.length > 0) {
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) {
+      hash = ((hash << 5) - hash) + key.charCodeAt(i);
+      hash |= 0;
+    }
+    const delta = ((Math.abs(hash) % 15) - 7) / 100; // -0.07 .. +0.07
+    mult = Math.max(0.85, mult + delta);
+  }
+  return mult;
+}
+
+function calcPrice(ins) {
+  if (currentCat === "auto") {
+    const val = Math.max(2000, Number(document.getElementById("carValue").value) || 18000);
+    const fr = Number(document.getElementById("franchise").value) || 0;
+    const discount = fr === 0.05 ? 0.84 : fr === 0.02 ? 0.94 : 1.05;
+    const expMult = getLicenseMultiplier();
+    const carMult = getVehicleRiskMultiplier();
+    const annualDiscounted = Math.round(val * ins.autoRate * discount * expMult * carMult);
+    const annualFull = Math.round(annualDiscounted * 1.18);
+    const monthly = Math.round(annualFull / 12);
+    return {
+      main: `$${monthly}/mo · $${annualDiscounted}`,
+      oldAnnual: `$${annualFull}`,
+      sub: t("estYear")
+    };
+  }
+  if (currentCat === "health") {
+    const age = Math.max(1, Number(document.getElementById("personAge").value) || 28);
+    const tier = document.getElementById("healthTier").value;
+    const hasRef = document.getElementById("personalDoctorReferral").checked;
+    const hasFree = document.getElementById("freeChoice").checked;
+    const mult = tier === "premium" ? 1.55 : tier === "basic" ? 0.72 : 1;
+    const ageMult = age > 55 ? 1.45 : age > 40 ? 1.2 : 1;
+    const optMult = (hasRef ? 0.92 : 1.0) * (hasFree ? 1.18 : 1.0);
+    const monthly = Math.round(ins.healthBase * mult * ageMult * optMult);
+    const annualDiscounted = Math.round(monthly * 12 * 0.9);
+    const annualFull = monthly * 12;
+    return {
+      main: `${monthly} ₾/mo · ${annualDiscounted} ₾`,
+      oldAnnual: `${annualFull} ₾`,
+      sub: t("estMonth")
+    };
+  }
+  const prop = Math.max(10000, Number(document.getElementById("propValue").value) || 85000);
+  const annualDiscounted = Math.round(prop * ins.propRate);
+  const annualFull = Math.round(annualDiscounted * 1.15);
+  const monthly = Math.round(annualFull / 12);
+  return {
+    main: `$${monthly}/mo · $${annualDiscounted}`,
+    oldAnnual: `$${annualFull}`,
+    sub: t("estYear")
+  };
+}
+
+function getHealthPct(ins, key) {
+  const tier = document.getElementById("healthTier").value || "standard";
+  const hasRef = document.getElementById("personalDoctorReferral").checked;
+  const hasFree = document.getElementById("freeChoice").checked;
+  const baseMap = (ins.healthPct && ins.healthPct[tier]) || {
+    emergency: tier === "premium" ? 100 : 95,
+    plannedOutpatient: tier === "premium" ? 90 : tier === "standard" ? 75 : 55,
+    medications: tier === "premium" ? 80 : tier === "standard" ? 60 : 40,
+    diagnostics: tier === "premium" ? 90 : tier === "standard" ? 75 : 55,
+    hospital: tier === "premium" ? 100 : tier === "standard" ? 85 : 70,
+    dental: tier === "premium" ? 70 : tier === "standard" ? 50 : 30
+  };
+  let pct = baseMap[key] ?? 70;
+  if (key === "plannedOutpatient" || key === "diagnostics") {
+    if (hasRef) pct = Math.min(100, pct + 10);
+    if (hasFree) pct = Math.max(30, pct - 10);
+  }
+  return pct;
+}
+
+function renderOffers() {
+  const grid = document.getElementById("offersGrid");
+  const makeVal = document.getElementById("carMakeInput").value.trim();
+  const modelVal = document.getElementById("carModelInput").value.trim();
+
+  grid.innerHTML = INSURERS.map(ins => {
+    const p = calcPrice(ins);
+    const isSel = selectedForCompare.has(ins.id);
+    const feats = ins.features[currentLang] || ins.features.ka;
+    const healthPlansText = ins.healthPlans[currentLang] || ins.healthPlans.ka;
+    const contextLine = currentCat === "auto" && (makeVal || modelVal)
+      ? `<div style="font-size:0.78rem;color:var(--text-muted);">🚗 ${makeVal || "—"} ${modelVal || ""}</div>`
+      : "";
+
+    return `
+      <article class="offer-card">
+        <div class="offer-top">
+          ${logoBadgeHTML(ins)}
+          <a class="phone-pill" href="tel:${ins.phone.replace(/\s+/g, '')}">☎ ${ins.phone}</a>
+        </div>
+        ${contextLine}
+        <div class="price-box">
+          <div class="price-row-main">
+            <span class="price-val">${p.main} <span class="price-old">${p.oldAnnual}</span></span>
+          </div>
+          <span class="price-sub">${p.sub}</span>
+        </div>
+        ${currentCat === "auto" ? `
+        <div class="health-plans-box">
+          <span class="health-plans-title">${t("autoBenefitsLabel")}</span>
+          <span>${ins.autoBenefits[currentLang] || ins.autoBenefits.ka}</span>
+        </div>` : currentCat === "health" ? `
+        <div class="health-plans-box">
+          <span class="health-plans-title">${t("healthPlansLabel")}</span>
+          <span>${healthPlansText}</span>
+          <div class="pct-pills">
+            ${HEALTH_BENEFITS.slice(0, 3).map(hb => {
+              const pct = getHealthPct(ins, hb.key);
+              return `<span class="pct-pill">${hb[currentLang] || hb.ka}: ${pct}%</span>`;
+            }).join("")}
+          </div>
+        </div>` : ""}
+        <ul class="features">
+          ${feats.map(f => `<li>${f}</li>`).join("")}
+        </ul>
+        <div class="card-actions">
+          <button class="btn btn-outline ${isSel ? "selected" : ""}" onclick="toggleCompare('${ins.id}')">
+            ${isSel ? t("addedCompare") : t("addCompare")}
+          </button>
+          <a class="btn btn-primary" href="${ins.url}" target="_blank" rel="noopener">${t("website")} ↗</a>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function toggleCompare(id) {
+  if (selectedForCompare.has(id)) selectedForCompare.delete(id);
+  else selectedForCompare.add(id);
+  renderOffers();
+  updateCompareBar();
+  if (document.getElementById("compareSection").classList.contains("open")) {
+    renderCompareTable();
+  }
+}
+
+function updateCompareBar() {
+  const bar = document.getElementById("compareBar");
+  const count = selectedForCompare.size;
+  document.getElementById("compareCountText").textContent = `${t("compareNow")}: ${count}`;
+  bar.classList.toggle("visible", count > 0);
+}
+
+function renderCompareTable() {
+  const wrap = document.getElementById("compareTableWrap");
+  const list = INSURERS.filter(i => selectedForCompare.has(i.id));
+  if (!list.length) {
+    wrap.innerHTML = "";
+    return;
+  }
+  const head = `<tr><th>${t("tableParam")}</th>${list.map(i => `<th>${i.name[currentLang] || i.name.ka}</th>`).join("")}</tr>`;
+  const priceRow = `<tr><td><strong>${t("tablePrice")}</strong></td>${list.map(i => {
+    const pr = calcPrice(i);
+    return `<td><strong>${pr.main}</strong> <span class="price-old">${pr.oldAnnual}</span></td>`;
+  }).join("")}</tr>`;
+  const phoneRow = `<tr><td><strong>${t("tablePhone")}</strong></td>${list.map(i => `<td><a href="tel:${i.phone.replace(/\s+/g,'')}">${i.phone}</a></td>`).join("")}</tr>`;
+  const plansRow = currentCat === "auto"
+    ? `<tr><td><strong>${t("autoBenefitsLabel")}</strong></td>${list.map(i => `<td>${i.autoBenefits[currentLang] || i.autoBenefits.ka}</td>`).join("")}</tr>`
+    : `<tr><td><strong>${t("tablePlans")}</strong></td>${list.map(i => `<td>${i.healthPlans[currentLang] || i.healthPlans.ka}</td>`).join("")}</tr>`;
+
+  const rows = currentCat === "health"
+    ? HEALTH_BENEFITS.map(hb => {
+        const label = hb[currentLang] || hb.ka;
+        const cells = list.map(i => {
+          const pct = getHealthPct(i, hb.key);
+          return `<td><strong class="check-yes">${pct}%</strong></td>`;
+        }).join("");
+        return `<tr><td>${label}</td>${cells}</tr>`;
+      }).join("")
+    : AUTO_RISKS.map(rk => {
+        const label = rk[currentLang] || rk.ka;
+        const cells = list.map(i => {
+          const ok = i.risks[rk.key];
+          return `<td>${ok ? '<span class="check-yes">✓</span>' : '<span class="check-no">✕</span>'}</td>`;
+        }).join("");
+        return `<tr><td>${label}</td>${cells}</tr>`;
+      }).join("");
+
+  wrap.innerHTML = `<table>${head}${priceRow}${phoneRow}${plansRow}${rows}</table>`;
+}
+
+function renderRules() {
+  document.getElementById("rulesGrid").innerHTML = RULES.map(r => {
+    const item = r[currentLang] || r.ka;
+    return `<div class="info-card"><h3>${item.t}</h3><p>${item.d}</p></div>`;
+  }).join("");
+}
+
+function renderDirectory() {
+  document.getElementById("dirGrid").innerHTML = INSURERS.map(ins => `
+    <div class="info-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        ${logoBadgeHTML(ins)}
+        <a class="phone-pill" href="tel:${ins.phone.replace(/\s+/g,'')}">☎ ${ins.phone}</a>
+      </div>
+      <p><strong>${t("healthPlansLabel")}</strong> ${ins.healthPlans[currentLang] || ins.healthPlans.ka}</p>
+      <p>${(ins.features[currentLang] || ins.features.ka).join(" • ")}</p>
+      <a class="btn btn-primary" href="${ins.url}" target="_blank" rel="noopener">${t("website")} ↗</a>
+    </div>
+  `).join("");
+}
+
+/* AUTOCOMPLETE FOR CAR MAKE & MODEL */
+const makeInput = document.getElementById("carMakeInput");
+const makeList = document.getElementById("makeAutocomplete");
+const modelInput = document.getElementById("carModelInput");
+const modelList = document.getElementById("modelAutocomplete");
+
+function showMakeSuggestions() {
+  const q = makeInput.value.trim().toLowerCase();
+  const makes = Object.keys(CAR_DATABASE).filter(m => !q || m.toLowerCase().startsWith(q) || m.toLowerCase().includes(q));
+  if (!makes.length) {
+    makeList.classList.remove("open");
+    return;
+  }
+  makeList.innerHTML = makes.map(m => `
+    <div class="autocomplete-item" data-make="${m}">
+      <span><strong>${m}</strong></span>
+      <span style="color:var(--text-muted);font-size:0.78rem;">${CAR_DATABASE[m].slice(0,3).join(", ")}</span>
+    </div>
+  `).join("");
+  makeList.classList.add("open");
+}
+
+function showModelSuggestions() {
+  const make = makeInput.value.trim();
+  const q = modelInput.value.trim().toLowerCase();
+  const pool = CAR_DATABASE[make] || Object.values(CAR_DATABASE).flat();
+  const matches = pool.filter(md => !q || md.toLowerCase().startsWith(q) || md.toLowerCase().includes(q));
+  if (!matches.length) {
+    modelList.classList.remove("open");
+    return;
+  }
+  modelList.innerHTML = matches.slice(0, 12).map(md => `
+    <div class="autocomplete-item" data-model="${md}"><span>${md}</span></div>
+  `).join("");
+  modelList.classList.add("open");
+}
+
+makeInput.addEventListener("input", () => { showMakeSuggestions(); renderOffers(); if (document.getElementById("compareSection").classList.contains("open")) renderCompareTable(); });
+makeInput.addEventListener("focus", showMakeSuggestions);
+makeList.addEventListener("click", e => {
+  const item = e.target.closest(".autocomplete-item");
+  if (!item) return;
+  makeInput.value = item.dataset.make;
+  makeList.classList.remove("open");
+  modelInput.value = "";
+  showModelSuggestions();
+  renderOffers();
+});
+
+modelInput.addEventListener("input", () => { showModelSuggestions(); renderOffers(); if (document.getElementById("compareSection").classList.contains("open")) renderCompareTable(); });
+modelInput.addEventListener("focus", showModelSuggestions);
+modelList.addEventListener("click", e => {
+  const item = e.target.closest(".autocomplete-item");
+  if (!item) return;
+  modelInput.value = item.dataset.model;
+  modelList.classList.remove("open");
+  renderOffers();
+});
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".field")) {
+    makeList.classList.remove("open");
+    modelList.classList.remove("open");
+  }
+});
+
+/* NAVIGATION & TABS */
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(btn.dataset.view).classList.add("active");
+  });
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentCat = btn.dataset.cat;
+    document.getElementById("auto-fields").style.display = currentCat === "auto" ? "block" : "none";
+    document.getElementById("health-fields").style.display = currentCat === "health" ? "block" : "none";
+    document.getElementById("property-fields").style.display = currentCat === "property" ? "block" : "none";
+    renderOffers();
+  });
+});
+
+["driverAge", "licenseExp", "carValue", "franchise", "personAge", "healthTier", "personalDoctorReferral", "freeChoice", "propValue"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    renderOffers();
+    if (document.getElementById("compareSection").classList.contains("open")) renderCompareTable();
+  });
+  document.getElementById(id).addEventListener("change", () => {
+    renderOffers();
+    if (document.getElementById("compareSection").classList.contains("open")) renderCompareTable();
+  });
+});
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentLang = btn.dataset.lang;
+    localStorage.setItem("dk_lang", currentLang);
+    applyLang();
+  });
+});
+
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("dk_theme", theme);
+  themeBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+}
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+});
+
+document.getElementById("openCompareBtn").addEventListener("click", () => {
+  const sec = document.getElementById("compareSection");
+  sec.classList.add("open");
+  renderCompareTable();
+  sec.scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("clearCompareBtn").addEventListener("click", () => {
+  selectedForCompare.clear();
+  document.getElementById("compareSection").classList.remove("open");
+  renderOffers();
+  updateCompareBar();
+});
+
+applyTheme(localStorage.getItem("dk_theme") || "light");
+applyLang();
+</script>
+</body>
+</html>
